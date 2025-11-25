@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>E-Shop Checkout</title>
+<style>
+.error { color: red; }
+.success { color: green; }
+#pay { background: green; color: white; padding: 10px 20px; border: none; cursor:pointer; }
+input[type="number"]{ width:50px; }
+</style>
+</head>
+<body>
+<h1>Checkout</h1>
+<div class="products">
+  <div class="product" id="prod-1">
+    <strong>Widget A</strong> - $10 <button class="add-to-cart" data-id="prod-1" id="add-1">Add to Cart</button>
+  </div>
+  <div class="product" id="prod-2">
+    <strong>Widget B</strong> - $20 <button class="add-to-cart" data-id="prod-2" id="add-2">Add to Cart</button>
+  </div>
+  <div class="product" id="prod-3">
+    <strong>Widget C</strong> - $30 <button class="add-to-cart" data-id="prod-3" id="add-3">Add to Cart</button>
+  </div>
+</div>
+
+<h2>Cart Summary</h2>
+<div id="cart-summary">
+  <div id="items"></div>
+  <div>
+    Discount code: <input type="text" id="discount-code" />
+    <button id="apply-discount">Apply</button>
+  </div>
+  <div>
+    Shipping:
+    <label><input type="radio" name="shipping" value="standard" checked id="ship-standard"> Standard</label>
+    <label><input type="radio" name="shipping" value="express" id="ship-express"> Express</label>
+  </div>
+  <div>
+    Payment:
+    <label><input type="radio" name="payment" value="card" checked id="pay-card"> Credit Card</label>
+    <label><input type="radio" name="payment" value="paypal" id="pay-paypal"> PayPal</label>
+  </div>
+  <h3>Total: $<span id="total">0</span></h3>
+</div>
+
+<h2>User Details</h2>
+<form id="user-form">
+  <label>Name: <input type="text" id="name" required /></label><br/>
+  <label>Email: <input type="email" id="email" required /></label><br/>
+  <label>Address: <textarea id="address" required></textarea></label><br/>
+  <button type="button" id="pay">Pay Now</button>
+</form>
+
+<div id="message"></div>
+
+<script>
+const prices = {"prod-1":10, "prod-2":20, "prod-3":30};
+let cart = {};
+
+function renderCart(){
+  const itemsDiv = document.getElementById('items');
+  itemsDiv.innerHTML = '';
+  let total = 0;
+  for(const id in cart){
+    const qty = cart[id];
+    const price = prices[id]*qty;
+    total += price;
+    itemsDiv.innerHTML += `<div>${id} x <input type="number" class="qty" data-id="${id}" value="${qty}" min="1" /> = $${price}</div>`;
+  }
+  // shipping
+  const shipping = document.querySelector('input[name="shipping"]:checked').value;
+  if(shipping === 'express') total += 10;
+  // discount
+  const code = document.getElementById('discount-code').value.trim();
+  if(code === 'SAVE15') total = total * 0.85;
+  document.getElementById('total').textContent = total.toFixed(2);
+}
+
+document.querySelectorAll('.add-to-cart').forEach(btn=>{
+  btn.addEventListener('click', e=>{
+    const id = e.target.dataset.id;
+    cart[id] = (cart[id] || 0) + 1;
+    renderCart();
+  });
+});
+
+document.getElementById('cart-summary').addEventListener('change', (e)=>{
+  if(e.target.classList.contains('qty')){
+    cart[e.target.dataset.id] = parseInt(e.target.value);
+    renderCart();
+  }
+});
+
+document.getElementById('apply-discount').addEventListener('click', ()=>{
+  renderCart();
+});
+
+document.getElementById('pay').addEventListener('click', ()=>{
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const address = document.getElementById('address').value.trim();
+  let ok = true;
+  let msg = '';
+  if(!name){ ok=false; msg+='Name required.\n'; }
+  if(!email || !email.includes('@')){ ok=false; msg+='Valid email required.\n'; }
+  if(!address){ ok=false; msg+='Address required.\n'; }
+  if(Object.keys(cart).length===0){ ok=false; msg+='Cart is empty.\n'; }
+  if(!ok){
+    document.getElementById('message').innerHTML = '<div class="error">'+msg.replace(/\n/g,'<br/>')+'</div>';
+    return;
+  }
+  document.getElementById('message').innerHTML = '<div class="success">Payment Successful!</div>';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+UI/UX Guidelines
+- Validation errors must be displayed in red text (class .error).
+- Success messages must be displayed in green text (class .success).
+- The 'Pay Now' button should be green with id `pay`.
+- Quantity input fields in the cart should be numeric with min=1.

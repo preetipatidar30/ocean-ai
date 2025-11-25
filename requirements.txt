@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+streamlit
+python-multipart
+requests
+bs4
+beautifulsoup4
+pymupdf
+tqdm
+langchain
+chromadb
+sentence-transformers
+faiss-cpu
+openai
+selenium
